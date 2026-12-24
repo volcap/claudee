@@ -1,0 +1,79 @@
+# Non-secret settings. Secrets live in .env.
+
+schedule:
+  timezone: Asia/Kolkata
+  # Indian stocks: weekdays after the NSE close (15:30 IST) once bhavcopy-level data has settled
+  india_refresh: {day_of_week: "mon-fri", hour: 16, minute: 45}
+  # US stocks: after the US close (16:00 New York = 01:30-02:30 IST), Tue-Sat in IST
+  us_refresh: {day_of_week: "tue-sat", hour: 3, minute: 15}
+  # Full refresh of everything, Saturday morning
+  weekly_full: {day_of_week: "sat", hour: 8, minute: 30}
+  # Screener (Nifty 500 + watchlist): prices on weekday evenings, fundamentals from Yahoo on Sunday (slow, ~10 min)
+  screener_prices: {day_of_week: "mon-fri", hour: 17, minute: 40}
+  screener_full: {day_of_week: "sun", hour: 9, minute: 40}
+  # IPO list (NSE) and grey market premium (web search) for open and upcoming IPOs
+  ipo_refresh: {day_of_week: "mon-fri", hour: "9,18", minute: 20}
+  # Funds & FII: NSE shareholding filings weekly; fund-house portfolios each evening in the first half of the
+  # month (they are published by the 10th; only new months are downloaded)
+  shareholding_refresh: {day_of_week: "sun", hour: 11, minute: 10}
+  mf_refresh: {day: "3-16", hour: 19, minute: 35}
+
+prices:
+  # Calendar days per Fyers history request (Fyers allows up to about a year of daily candles per call)
+  fyers_chunk_days: 360
+  # Angel One daily candles for Indian stocks, when Angel One is set up in .env:
+  #   fallback - Yahoo first; Angel only for a stock Yahoo can't supply (default)
+  #   first    - Angel before Yahoo (exchange figures, but its price service often refuses or rate-limits)
+  #   off      - never use Angel for prices
+  # Fyers, if logged in, always comes first. Angel answers at most ~500 candles per call.
+  angel_prices: fallback
+  angel_chunk_days: 400
+  # Pause between requests, seconds (be polite to free sources)
+  request_pause_seconds: 0.6
+  retries: 2
+
+quality:
+  # Share of weekdays that must have a bar. India has ~248 and the US ~252 trading days out of ~261 weekdays.
+  coverage_pass: 0.90
+  coverage_fail: 0.80
+  # Longest allowed gap between two bars, calendar days
+  max_gap_warn_days: 7
+  max_gap_fail_days: 14
+  # Last bar must be at most this many calendar days old
+  stale_warn_days: 4
+  stale_fail_days: 7
+  # A daily close-to-close move bigger than this, with no split on record, is flagged for review
+  jump_warn_pct: 30
+  # History may start this many days after the target start and still pass
+  history_tolerance_days: 10
+
+analysis:
+  india:
+    enabled: true
+    deep:
+      weekly_full_run: true      # Saturday's full run: AI debate for each stock (within max_per_run)
+      first_time: true           # a stock that never had an AI debate gets one
+      on_verdict_change: true    # on daily runs, re-run the AI only if the rule-based verdict changed
+      max_per_run: 8             # cap AI debates per refresh to stay inside the free Gemini quota
+    history_days: 760            # days of stored prices sent to the engine
+
+# ── Market strip (one line under the tabs) ───────────────────
+# Indian indices and India VIX come from NSE (Yahoo as fallback); the rest from Yahoo Finance.
+# Each item: label, and nse (the index name exactly as on nseindia.com) and/or yahoo (a Yahoo Finance symbol).
+# convert: gold_10g | silver_kg | barrel turns a dollar commodity price into rupees at the current USD/INR rate.
+# decimals: digits after the point. Remove a line to hide an item; add one to show more
+# (for example {label: "Nifty IT", nse: "NIFTY IT", yahoo: "^CNXIT"}).
+market_strip:
+  refresh_seconds: 60        # while NSE is open; every 5 minutes when it's closed
+  items:
+    - {label: "Nifty 50", nse: "NIFTY 50", yahoo: "^NSEI"}
+    - {label: "Nifty 100", nse: "NIFTY 100", yahoo: "^CNX100"}
+    - {label: "Bank Nifty", nse: "NIFTY BANK", yahoo: "^NSEBANK"}
+    - {label: "Sensex", yahoo: "^BSESN"}
+    - {label: "Midcap 100", nse: "NIFTY MIDCAP 100"}
+    - {label: "India VIX", nse: "INDIA VIX", yahoo: "^INDIAVIX", note: "Expected Nifty volatility over the next 30 days (%); higher means more fear"}
+    - {label: "USD/INR", yahoo: "INR=X", prefix: "₹"}
+    - {label: "Gold", yahoo: "GC=F", convert: gold_10g, prefix: "₹", decimals: 0}
+    - {label: "Silver", yahoo: "SI=F", convert: silver_kg, prefix: "₹", decimals: 0}
+    - {label: "Brent", yahoo: "BZ=F", convert: barrel, prefix: "₹", decimals: 0}
+    - {label: "Crude WTI", yahoo: "CL=F", convert: barrel, prefix: "₹", decimals: 0}

@@ -1,0 +1,24 @@
+# Fund houses whose monthly portfolio files the bot downloads by itself.
+#
+# Most fund-house websites load their download lists with JavaScript, which a plain download can't read.
+# The ones below publish ordinary links with predictable names. For any other fund house, download its
+# monthly portfolio Excel in your browser and either upload it on the Funds & FII tab or drop it into
+# data/mf-portfolios/inbox/. The bot reads any fund house's file.
+#
+# To add a source: a page to scan for links (`page` + `link_regex` matched against file names) and/or
+# `url_templates` filled in for each month end: {yyyy} {yy} {mm} {dd} {Month} {Mon} {MON} {month}.
+sources:
+  - id: ppfas
+    amc: PPFAS Mutual Fund
+    page: https://amc.ppfas.com/downloads/portfolio-disclosure/
+    link_regex: 'PPFAS_Monthly_Portfolio_Report_[A-Za-z]+_\d{1,2}_\d{4}\.xlsx?$'
+    url_templates:
+      - https://amc.ppfas.com/downloads/portfolio-disclosure/{yyyy}/PPFAS_Monthly_Portfolio_Report_{Month}_{dd}_{yyyy}.xls
+      - https://amc.ppfas.com/downloads/portfolio-disclosure/{yyyy}/PPFAS_Monthly_Portfolio_Report_{Month}_{dd}_{yyyy}.xlsx
+
+  - id: nippon
+    amc: Nippon India Mutual Fund
+    page: https://mf.nipponindiaim.com/investor-service/downloads/factsheet-portfolio-and-other-disclosures
+    link_regex: 'NIMF-MONTHLY-PORTFOLIO-\d{1,2}-[A-Za-z]{3,4}-\d{2}\.xlsx?$'
+    url_templates:
+      - https://mf.nipponindiaim.com/InvestorServices/FactsheetsDocuments/NIMF-MONTHLY-PORTFOLIO-{dd}-{Mon}-{yy}.xls

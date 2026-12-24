@@ -1,0 +1,5 @@
+# Stocks you don't hold but want analysed.
+# market: IN (NSE symbol) or US (ticker)
+stocks:
+  # - {market: IN, symbol: HDFCBANK}
+  # - {market: US, symbol: MSFT}
